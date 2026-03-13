@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steak Stakes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f4ef; --bg-card: #ffffff; --bg-card-hover: #faf8f5; --bg-subtle: #f2efe9;
+    --gold: #b8860b; --gold-light: #d4a520; --gold-dim: #8a6408; --gold-pale: #fdf8ed;
+    --red: #b33228; --green: #1a7a4a;
+    --text: #1a1612; --text-dim: #4a433d; --text-muted: #9e9389;
+    --border: #e5e0d8; --border-strong: #cec7bc;
+    --shadow-sm: 0 1px 3px rgba(26,22,18,0.06),0 4px 16px rgba(26,22,18,0.04);
+    --shadow-md: 0 4px 24px rgba(26,22,18,0.10),0 1px 4px rgba(26,22,18,0.06);
+    --shadow-gold: 0 0 0 1px rgba(184,134,11,0.18),0 4px 20px rgba(184,134,11,0.08);
+    --asts-color: #a06c10; --btc-color: #c05c08; --mstr-color: #a04810;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(184,134,11,0.04) 0%, transparent 60%); pointer-events: none; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 3rem 1.5rem; position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 3rem; animation: fadeInDown 0.8s ease-out; }
+  .header-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: inline-block; animation: sizzle 2s ease-in-out infinite; }
+  @keyframes sizzle { 0%,100%{transform:scale(1) rotate(0)} 25%{transform:scale(1.04) rotate(-2deg)} 75%{transform:scale(1.04) rotate(2deg)} }
+  .header h1 { font-family:'Playfair Display',serif; font-weight:900; font-size:3.5rem; letter-spacing:-0.02em; background:linear-gradient(135deg,#b8860b,#d4a520,#9a6f08); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1.1; }
+  .header .subtitle { font-family:'JetBrains Mono',monospace; color:var(--text-muted); font-size:0.78rem; margin-top:0.85rem; letter-spacing:0.18em; text-transform:uppercase; }
+  .header .tagline { color:var(--text-dim); font-size:1rem; margin-top:0.5rem; font-style:italic; }
+
+  /* ROCKET RACE */
+  .rocket-race { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:1.75rem 2rem; margin-bottom:2rem; position:relative; overflow:hidden; animation:fadeInUp 0.8s ease-out 0.15s both; box-shadow:var(--shadow-sm); max-width:100%; }
+  .rocket-race::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); pointer-events:none; }
+  .race-title { font-family:'JetBrains Mono',monospace; font-size:0.68rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-muted); margin-bottom:1.25rem; display:flex; align-items:center; gap:0.75rem; }
+  .race-title::after { content:''; flex:1; height:1px; background:var(--border); }
+  .moon-label { position:absolute; right:1.5rem; top:50%; transform:translateY(-50%); font-size:2rem; opacity:0.18; }
+  .rocket-lane { display:flex; align-items:center; margin-bottom:1rem; height:36px; }
+  .rocket-lane:last-child { margin-bottom:0; }
+  .rocket-name { font-family:'JetBrains Mono',monospace; font-size:0.78rem; font-weight:600; width:75px; flex-shrink:0; color:var(--text-dim); }
+  .rocket-track { flex:1; height:6px; background:var(--bg-subtle); border-radius:3px; position:relative; margin-right:4.5rem; border:1px solid var(--border); }
+  .rocket-fill { height:100%; border-radius:3px; transition:width 1.5s ease-out; position:relative; min-width:6px; }
+  .rocket-fill[data-player="ryan"] { background:linear-gradient(90deg,var(--asts-color),#c8921a); }
+  .rocket-fill[data-player="hunting"] { background:linear-gradient(90deg,var(--btc-color),#d87820); }
+  .rocket-fill[data-player="jay"] { background:linear-gradient(90deg,var(--mstr-color),#c06028); }
+  .rocket-emoji { position:absolute; right:-20px; top:50%; transform:translateY(-50%); font-size:1.3rem; }
+  .rocket-pct { font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:700; position:absolute; right:-70px; top:50%; transform:translateY(-50%); white-space:nowrap; }
+
+  /* LEADER */
+  .leader-banner { background:var(--gold-pale); border:1px solid rgba(184,134,11,0.25); border-radius:16px; padding:2rem; text-align:center; margin-bottom:2rem; position:relative; overflow:hidden; animation:fadeInUp 0.8s ease-out 0.2s both; box-shadow:var(--shadow-gold); }
+  .leader-banner::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .leader-banner .crown{font-size:1.75rem}
+  .leader-banner .leader-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-top:0.3rem}
+  .leader-banner .leader-name{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;margin-top:0.25rem;color:var(--text)}
+  .leader-banner .leader-gain{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;margin-top:0.25rem}
+  .leader-banner .leader-quip{font-size:0.88rem;color:var(--text-dim);margin-top:0.5rem;font-style:italic}
+
+  /* CARDS */
+  .cards-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-bottom:2rem; }
+  .card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:1.75rem; position:relative; overflow:hidden; transition:all 0.3s ease; animation:fadeInUp 0.8s ease-out both; box-shadow:var(--shadow-sm); }
+  .card:nth-child(1){animation-delay:0.3s} .card:nth-child(2){animation-delay:0.4s} .card:nth-child(3){animation-delay:0.5s}
+  .card:hover{background:var(--bg-card-hover);transform:translateY(-3px);box-shadow:var(--shadow-md)}
+  .card.leading{border-color:rgba(184,134,11,0.3);box-shadow:var(--shadow-gold)}
+  .card-accent{position:absolute;top:0;left:0;right:0;height:2px}
+  .card[data-player="ryan"] .card-accent{background:var(--asts-color)}
+  .card[data-player="hunting"] .card-accent{background:var(--btc-color)}
+  .card[data-player="jay"] .card-accent{background:var(--mstr-color)}
+  .card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem}
+  .player-info .player-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--text)}
+  .player-info .ticker{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;color:var(--text-muted);margin-top:0.15rem}
+  .card[data-player="ryan"] .ticker{color:var(--asts-color)}
+  .card[data-player="hunting"] .ticker{color:var(--btc-color)}
+  .card[data-player="jay"] .ticker{color:var(--mstr-color)}
+  .player-logo{width:52px;height:52px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;padding:4px}
+  .player-logo img{max-width:100%;max-height:100%;object-fit:contain}
+  .price-current{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700;margin-bottom:0.4rem;color:var(--text)}
+  .price-start{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--text-muted);margin-bottom:1rem}
+  .change-row{display:flex;gap:0.75rem;align-items:center}
+  .change-badge{font-family:'JetBrains Mono',monospace;font-size:0.95rem;font-weight:700;padding:0.35rem 0.7rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.3rem}
+  .change-badge.positive{background:rgba(26,122,74,0.08);color:var(--green);border:1px solid rgba(26,122,74,0.18)}
+  .change-badge.negative{background:rgba(179,50,40,0.08);color:var(--red);border:1px solid rgba(179,50,40,0.18)}
+  .change-dollar{font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text-muted)}
+  .rank-badge{position:absolute;bottom:1rem;right:1.25rem;font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted)}
+  .card.leading .rank-badge{color:var(--gold)}
+  .threshold{margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text-muted);line-height:1.6;padding-bottom:1.5rem}
+  .threshold .target-price{font-weight:700;color:var(--gold)}
+  .threshold.leading-threshold .target-price{color:var(--green)}
+
+  /* STATUS BAR */
+  .status-bar{display:flex;justify-content:space-between;align-items:center;padding:0.85rem 1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;animation:fadeInUp 0.8s ease-out 0.6s both;box-shadow:var(--shadow-sm)}
+  .status-left{display:flex;align-items:center;gap:0.75rem}
+  .pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(26,122,74,0.4)}50%{opacity:0.7;box-shadow:0 0 0 5px rgba(26,122,74,0)}}
+  .status-text,.status-right{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text-muted)}
+
+  /* DISCLAIMER */
+  .disclaimer{text-align:center;padding:2.5rem 2rem;border-top:1px solid var(--border);animation:fadeInUp 0.8s ease-out 0.7s both}
+  .disclaimer .steak-art{font-size:1.25rem;margin-bottom:0.75rem;opacity:0.5}
+  .disclaimer p{font-size:0.85rem;color:var(--text-muted);max-width:480px;margin:0 auto;line-height:1.7}
+  .disclaimer .fine-print{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--text-muted);opacity:0.5;margin-top:1rem}
+
+  /* LOADING */
+  .loading .price-current,.loading .change-badge,.loading .change-dollar{background:linear-gradient(90deg,var(--bg-subtle) 25%,var(--border) 50%,var(--bg-subtle) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:4px;color:transparent!important}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .error-msg{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--red);text-align:center;padding:0.5rem;display:none}.error-msg.visible{display:block}
+  @keyframes fadeInDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  /* BENCHMARKS */
+  .benchmarks{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:1.75rem;margin-bottom:2rem;animation:fadeInUp 0.8s ease-out 0.65s both;box-shadow:var(--shadow-sm)}
+  .benchmarks-title{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1.25rem;display:flex;align-items:center;gap:0.75rem}
+  .benchmarks-title::after{content:'';flex:1;height:1px;background:var(--border)}
+  .bench-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0.6rem}
+  .bench-item{display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.8rem;background:var(--bg-subtle);border-radius:8px;border:1px solid var(--border);transition:all 0.2s}
+  .bench-item:hover{background:var(--bg-card-hover);border-color:var(--border-strong)}
+  .bench-name{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text-dim)}
+  .bench-pct{font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:700}
+  .bench-pct.up{color:var(--green)}.bench-pct.down{color:var(--red)}.bench-pct.loading{color:var(--text-muted)}
+
+  /* SIDE BET */
+  .sidebet-section{background:var(--bg-card);border:1px solid #ddd6fe;border-radius:16px;padding:1.75rem;margin-bottom:2rem;position:relative;overflow:hidden;animation:fadeInUp 0.8s ease-out 0.75s both;box-shadow:0 1px 3px rgba(91,33,182,0.06),0 4px 16px rgba(91,33,182,0.04)}
+  .sidebet-section::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#7c3aed,transparent)}
+  .sidebet-eyebrow{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;color:#7c3aed;margin-bottom:0.35rem}
+  .sidebet-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;margin-bottom:0.2rem;color:var(--text)}
+  .sidebet-desc{font-size:0.82rem;color:var(--text-muted);margin-bottom:1.5rem;font-style:italic}
+  .sidebet-race{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:1.25rem;margin-bottom:1.25rem;position:relative;overflow:hidden}
+  .sidebet-race .moon-label{position:absolute;right:1.2rem;top:50%;transform:translateY(-50%);font-size:2rem;opacity:0.15}
+  .sidebet-leader{background:#f5f3ff;border:1px solid #c4b5fd;border-radius:14px;padding:1.25rem 2rem;text-align:center;margin-bottom:1.25rem;position:relative;overflow:hidden}
+  .sidebet-leader::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#7c3aed,transparent)}
+  .sidebet-leader .leader-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:#6d28d9;margin-top:0.25rem}
+  .sidebet-leader .leader-name{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:900;color:var(--text);margin-top:0.2rem}
+  .sidebet-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
+
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    .container{padding:1.5rem 1rem}
+    .header h1{font-size:2.25rem}
+    .header .subtitle{font-size:0.72rem;letter-spacing:0.08em}
+    .header .tagline{font-size:0.9rem}
+    .cards-grid{grid-template-columns:1fr}
+    .sidebet-cards{grid-template-columns:1fr}
+    .sidebet-section{padding:1.25rem}
+    .bench-grid{grid-template-columns:repeat(2,1fr)}
+    .status-bar{flex-direction:column;gap:0.5rem;text-align:center;padding:0.9rem 1rem}
+    .leader-banner{padding:1.25rem 1rem}
+    .sidebet-leader{padding:1.25rem 1rem}
+    .card{padding:1.25rem}
+    .price-current{font-size:1.6rem}
+  }
+  @media(max-width:480px){
+    html,body{overflow-x:hidden;max-width:100%}
+    .container{padding:1.25rem 0.9rem}
+    .header h1{font-size:1.75rem}
+    .header .subtitle{font-size:0.62rem;letter-spacing:0.04em}
+    .header .tagline{font-size:0.82rem}
+    .card{padding:1.1rem}
+    .price-current{font-size:1.35rem}
+    .change-badge{font-size:0.85rem;padding:0.3rem 0.55rem}
+    .change-dollar{font-size:0.78rem}
+    .threshold{font-size:0.7rem}
+    .player-info .player-name{font-size:1.25rem}
+    .player-logo{width:44px;height:44px}
+    .rocket-name{width:58px;font-size:0.72rem}
+    .rocket-track{margin-right:3.5rem}
+    .rocket-pct{font-size:0.68rem;right:-58px}
+    .rocket-emoji{right:-18px;font-size:1.2rem}
+    .sidebet-race{padding:1rem}
+    .sidebet-title{font-size:1.3rem}
+    .bench-grid{grid-template-columns:repeat(2,1fr)}
+    .bench-name{font-size:0.68rem}
+    .bench-pct{font-size:0.72rem}
+    .leader-banner .leader-name,.sidebet-leader .leader-name{font-size:1.5rem}
+    .disclaimer{padding:1.5rem 0.9rem}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-icon">🥩</div>
+    <h1>Steak Stakes</h1>
+    <div class="subtitle">Winner Eats Free — Losers Pay Up</div>
+    <div class="tagline">Three friends. Three tickers. One glorious free steak.</div>
+  </div>
+
+  <!-- ROCKET RACE -->
+  <div class="rocket-race">
+    <div class="race-title">🏁 Race to the Moon</div>
+    <div class="moon-label">🌕</div>
+    <div class="rocket-lane" id="lane-ryan">
+      <div class="rocket-name">Ryan</div>
+      <div class="rocket-track"><div class="rocket-fill" id="rocketFill-ryan" data-player="ryan" style="width:2%"><span class="rocket-emoji">🚀</span></div><span class="rocket-pct" id="rocketPct-ryan">—</span></div>
+    </div>
+    <div class="rocket-lane" id="lane-hunting">
+      <div class="rocket-name">Hunting</div>
+      <div class="rocket-track"><div class="rocket-fill" id="rocketFill-hunting" data-player="hunting" style="width:2%"><span class="rocket-emoji">🚀</span></div><span class="rocket-pct" id="rocketPct-hunting">—</span></div>
+    </div>
+    <div class="rocket-lane" id="lane-jay">
+      <div class="rocket-name">Jay</div>
+      <div class="rocket-track"><div class="rocket-fill" id="rocketFill-jay" data-player="jay" style="width:2%"><span class="rocket-emoji">🚀</span></div><span class="rocket-pct" id="rocketPct-jay">—</span></div>
+    </div>
+  </div>
+
+  <div class="leader-banner" id="leaderBanner">
+    <div class="crown">👑</div>
+    <div class="leader-label">Currently Closest to a Free Steak</div>
+    <div class="leader-name" id="leaderName">Loading...</div>
+    <div class="leader-gain" id="leaderGain"></div>
+    <div class="leader-quip" id="leaderQuip"></div>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card loading" data-player="ryan" id="card-ryan">
+      <div class="card-accent"></div>
+      <div class="card-header"><div class="player-info"><div class="player-name">Ryan</div><div class="ticker">ASTS · AST SpaceMobile</div></div><div class="player-logo"><img src="asts_logo.png" alt="ASTS"></div></div>
+      <div class="price-current" id="price-ryan">$--</div>
+      <div class="price-start">Started at $72.63</div>
+      <div class="change-row"><div class="change-badge" id="pct-ryan">--%</div><div class="change-dollar" id="dollar-ryan">$--</div></div>
+      <div class="threshold" id="threshold-ryan"></div>
+      <div class="rank-badge" id="rank-ryan"></div>
+    </div>
+    <div class="card loading" data-player="hunting" id="card-hunting">
+      <div class="card-accent"></div>
+      <div class="card-header"><div class="player-info"><div class="player-name">Hunting</div><div class="ticker">BTC · Bitcoin</div></div><div class="player-logo"><img src="btc_logo.png" alt="BTC"></div></div>
+      <div class="price-current" id="price-hunting">$--</div>
+      <div class="price-start">Started at $87,497</div>
+      <div class="change-row"><div class="change-badge" id="pct-hunting">--%</div><div class="change-dollar" id="dollar-hunting">$--</div></div>
+      <div class="threshold" id="threshold-hunting"></div>
+      <div class="rank-badge" id="rank-hunting"></div>
+    </div>
+    <div class="card loading" data-player="jay" id="card-jay">
+      <div class="card-accent"></div>
+      <div class="card-header"><div class="player-info"><div class="player-name">Jay</div><div class="ticker">MSTR · Strategy</div></div><div class="player-logo"><img src="mstr_logo.png" alt="MSTR"></div></div>
+      <div class="price-current" id="price-jay">$--</div>
+      <div class="price-start">Started at $151.95</div>
+      <div class="change-row"><div class="change-badge" id="pct-jay">--%</div><div class="change-dollar" id="dollar-jay">$--</div></div>
+      <div class="threshold" id="threshold-jay"></div>
+      <div class="rank-badge" id="rank-jay"></div>
+    </div>
+  </div>
+
+  <div class="error-msg" id="errorMsg">⚠ Having trouble fetching prices. Will retry shortly.</div>
+  <div class="status-bar"><div class="status-left"><div class="pulse-dot"></div><div class="status-text" id="statusText">Fetching latest prices...</div></div><div class="status-right" id="nextUpdate">Updates every minute</div></div>
+
+  <!-- BENCHMARKS -->
+  <div class="benchmarks">
+    <div class="benchmarks-title">📊 How the rest of the market is doing</div>
+    <div class="bench-grid" id="benchGrid"></div>
+  </div>
+
+  <!-- SIDE BET -->
+  <div class="sidebet-section">
+    <div class="sidebet-eyebrow">⚔️ Side Bet</div>
+    <div class="sidebet-title">Hunting vs Ryan — Round 2</div>
+    <div class="sidebet-desc">BTC vs ASTS · Head to head, new starting prices. Winner takes bragging rights.</div>
+
+    <div class="sidebet-race" id="sbRaceContainer">
+      <div class="race-title">🏁 Side Bet Race</div>
+      <div class="moon-label">🌕</div>
+      <div class="rocket-lane" id="sb-lane-hunting">
+        <div class="rocket-name" style="color:var(--btc-color)">Hunting</div>
+        <div class="rocket-track"><div class="rocket-fill" id="sbRocketFill-hunting" data-player="hunting" style="width:2%"><span class="rocket-emoji">🚀</span></div><span class="rocket-pct" id="sbRocketPct-hunting">—</span></div>
+      </div>
+      <div class="rocket-lane" id="sb-lane-ryan">
+        <div class="rocket-name" style="color:var(--asts-color)">Ryan</div>
+        <div class="rocket-track"><div class="rocket-fill" id="sbRocketFill-ryan" data-player="ryan" style="width:2%"><span class="rocket-emoji">🚀</span></div><span class="rocket-pct" id="sbRocketPct-ryan">—</span></div>
+      </div>
+    </div>
+
+    <div class="sidebet-leader" id="sbLeaderBanner">
+      <div class="crown">⚔️</div>
+      <div class="leader-label">Side Bet Leader</div>
+      <div class="leader-name" id="sbLeaderName">Loading...</div>
+      <div class="leader-gain" id="sbLeaderGain"></div>
+      <div class="leader-quip" id="sbLeaderQuip"></div>
+    </div>
+
+    <div class="sidebet-cards">
+      <div class="card loading" data-player="hunting" id="sb-card-hunting">
+        <div class="card-accent"></div>
+        <div class="card-header"><div class="player-info"><div class="player-name">Hunting</div><div class="ticker">BTC · Bitcoin</div></div><div class="player-logo"><img src="btc_logo.png" alt="BTC"></div></div>
+        <div class="price-current" id="sb-price-hunting">$--</div>
+        <div class="price-start">Started at $92,000</div>
+        <div class="change-row"><div class="change-badge" id="sb-pct-hunting">--%</div><div class="change-dollar" id="sb-dollar-hunting">$--</div></div>
+        <div class="threshold" id="sb-threshold-hunting"></div>
+        <div class="rank-badge" id="sb-rank-hunting"></div>
+      </div>
+      <div class="card loading" data-player="ryan" id="sb-card-ryan">
+        <div class="card-accent"></div>
+        <div class="card-header"><div class="player-info"><div class="player-name">Ryan</div><div class="ticker">ASTS · AST SpaceMobile</div></div><div class="player-logo"><img src="asts_logo.png" alt="ASTS"></div></div>
+        <div class="price-current" id="sb-price-ryan">$--</div>
+        <div class="price-start">Started at $116.00</div>
+        <div class="change-row"><div class="change-badge" id="sb-pct-ryan">--%</div><div class="change-dollar" id="sb-dollar-ryan">$--</div></div>
+        <div class="threshold" id="sb-threshold-ryan"></div>
+        <div class="rank-badge" id="sb-rank-ryan"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer"><div class="steak-art">🥩🔥🥩</div><p>The bet is simple: whoever's pick gains the most <strong>(by percent)</strong> wins a steak dinner on the other two. No excuses. No double-or-nothing. Just beef.</p><div class="fine-print">* Side of mashed potatoes not included in the bet terms. That's on you.</div></div>
+</div>
+
+<script>
+const PLAYERS = {
+  ryan:    { name:'Ryan',    ticker:'ASTS', startPrice:72.63,   isCrypto:false },
+  hunting: { name:'Hunting', ticker:'BTC',  startPrice:87497,   isCrypto:true  },
+  jay:     { name:'Jay',     ticker:'MSTR', startPrice:151.95,  isCrypto:false },
+};
+const QUIPS_WIN=["is picking out their steak knife 🍽️","can already taste the wagyu 🤤","is sending the menu to the group chat 📱","wants it medium-rare, thanks 🥩","is browsing steakhouse reviews 📖","just asked the waiter for the wine list 🍷"];
+const QUIPS_CLOSE=["— but don't start drooling yet, it's tight!","— barely! This race is hotter than the grill 🔥","— a lead thinner than a carpaccio slice"];
+
+// ── Finnhub free API (get your key at https://finnhub.io — free, takes 30 sec) ──
+const FINNHUB_KEY = 'd6mv541r01qir35iji50d6mv541r01qir35iji5g';
+
+async function fetchStockPrice(ticker) {
+  try {
+    const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${ticker}&token=${FINNHUB_KEY}`);
+    const d = await r.json();
+    if (d && d.c && d.c > 0) return d.c; // "c" = current price
+  } catch(e) { console.warn('Finnhub error for', ticker, e); }
+  return null;
+}
+
+async function fetchBTCPrice() {
+  // Try CoinGecko first, then Coinbase
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
+    const d = await r.json();
+    if (d?.bitcoin?.usd) return d.bitcoin.usd;
+  } catch(e) {}
+  try {
+    const r = await fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot');
+    const d = await r.json();
+    if (d?.data?.amount) return parseFloat(d.data.amount);
+  } catch(e) {}
+  return null;
+}
+
+async function fetchAll() {
+  const [a, b, m] = await Promise.all([
+    fetchStockPrice('ASTS'),
+    fetchBTCPrice(),
+    fetchStockPrice('MSTR')
+  ]);
+  return { ryan: a, hunting: b, jay: m };
+}
+
+function fmt(v,c){if(v==null)return'$--';if(c)return'$'+v.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});return'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtD(v,c){const s=v>=0?'+':'';if(c)return s+'$'+v.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});return s+'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtP(v){return(v>=0?'+':'')+v.toFixed(2)+'%';}
+function rq(a){return a[Math.floor(Math.random()*a.length)];}
+
+function updateUI(prices){
+  const res=[];
+  for(const[k,p]of Object.entries(PLAYERS)){
+    const cur=prices[k];const card=document.getElementById(`card-${k}`);
+    if(cur==null)continue;
+    card.classList.remove('loading');
+    const dc=cur-p.startPrice;const pc=((cur-p.startPrice)/p.startPrice)*100;
+    res.push({key:k,name:p.name,pctChange:pc,dollarChange:dc,current:cur});
+    document.getElementById(`price-${k}`).textContent=fmt(cur,p.isCrypto);
+    const pe=document.getElementById(`pct-${k}`);pe.textContent=fmtP(pc);pe.className='change-badge '+(pc>=0?'positive':'negative');
+    document.getElementById(`dollar-${k}`).textContent=fmtD(dc,p.isCrypto);
+  }
+  if(!res.length)return;
+  res.sort((a,b)=>b.pctChange-a.pctChange);
+
+  // Rocket race
+  const maxP=Math.max(...res.map(r=>Math.abs(r.pctChange)),0.1);
+  const rc=document.querySelector('.rocket-race');
+  res.forEach((r,i)=>{
+    const w=Math.max(3,(Math.max(r.pctChange,0)/maxP)*75);
+    document.getElementById(`rocketFill-${r.key}`).style.width=w+'%';
+    const rp=document.getElementById(`rocketPct-${r.key}`);
+    rp.textContent=fmtP(r.pctChange);rp.style.color=r.pctChange>=0?'var(--green)':'var(--red)';
+    // Reorder lanes: first on top
+    const lane=document.getElementById(`lane-${r.key}`);
+    rc.appendChild(lane);
+  });
+
+  const rl=['1st Place 🥇','2nd Place 🥈','3rd Place 🥉'];
+  res.forEach((r,i)=>{const c=document.getElementById(`card-${r.key}`);document.getElementById(`rank-${r.key}`).textContent=rl[i];c.classList.toggle('leading',i===0);});
+
+  // ── Threshold calculations ──
+  // For 1st place: what price can they drop to before 2nd passes them
+  // For 2nd/3rd: what price they need to hit to take 1st
+  const leader = res[0];
+  const second = res[1];
+  const leaderPct = leader.pctChange;
+  const secondPct = second.pctChange;
+
+  res.forEach((r, i) => {
+    const el = document.getElementById(`threshold-${r.key}`);
+    const p = PLAYERS[r.key];
+    const ticker = p.ticker;
+
+    if (i === 0) {
+      // 1st place: price they can drop to before 2nd takes over
+      // Need: (dropPrice - start) / start = secondPct / 100
+      // dropPrice = start * (1 + secondPct / 100)
+      const dropPrice = p.startPrice * (1 + secondPct / 100);
+      el.className = 'threshold leading-threshold';
+      el.innerHTML = `🛡️ Can drop to <span class="target-price">${fmt(dropPrice, p.isCrypto)}</span> before losing the lead`;
+    } else {
+      // 2nd/3rd: price they need to take 1st
+      // Need: (needPrice - start) / start = leaderPct / 100
+      // needPrice = start * (1 + leaderPct / 100)
+      const needPrice = p.startPrice * (1 + leaderPct / 100);
+      el.className = 'threshold';
+      el.innerHTML = `🎯 ${ticker} needs to hit <span class="target-price">${fmt(needPrice, p.isCrypto)}</span> to take the lead`;
+    }
+  });
+
+  const gap=Math.abs(leader.pctChange-second.pctChange);
+  document.getElementById('leaderName').textContent=leader.name;
+  const ge=document.getElementById('leaderGain');ge.textContent=fmtP(leader.pctChange);ge.style.color=leader.pctChange>=0?'var(--green)':'var(--red)';
+  document.getElementById('leaderQuip').textContent=gap<1?leader.name+' leads '+rq(QUIPS_CLOSE):leader.name+' '+rq(QUIPS_WIN);
+  document.getElementById('errorMsg').classList.remove('visible');
+}
+
+// ═══ SIDE BET ═══
+const SIDEBET_PLAYERS = {
+  hunting: { name:'Hunting', ticker:'BTC',  startPrice:92000, isCrypto:true  },
+  ryan:    { name:'Ryan',    ticker:'ASTS', startPrice:116,   isCrypto:false },
+};
+
+function updateSideBet(prices) {
+  const res = [];
+  for (const [k, p] of Object.entries(SIDEBET_PLAYERS)) {
+    const cur = prices[k];
+    const card = document.getElementById(`sb-card-${k}`);
+    if (cur == null) continue;
+    card.classList.remove('loading');
+    const dc = cur - p.startPrice;
+    const pc = ((cur - p.startPrice) / p.startPrice) * 100;
+    res.push({ key:k, name:p.name, pctChange:pc, dollarChange:dc, current:cur });
+    document.getElementById(`sb-price-${k}`).textContent = fmt(cur, p.isCrypto);
+    const pe = document.getElementById(`sb-pct-${k}`);
+    pe.textContent = fmtP(pc); pe.className = 'change-badge ' + (pc >= 0 ? 'positive' : 'negative');
+    document.getElementById(`sb-dollar-${k}`).textContent = fmtD(dc, p.isCrypto);
+  }
+  if (!res.length) return;
+  res.sort((a, b) => b.pctChange - a.pctChange);
+
+  // Rocket race
+  const maxP = Math.max(...res.map(r => Math.abs(r.pctChange)), 0.1);
+  const rc = document.getElementById('sbRaceContainer');
+  res.forEach(r => {
+    const w = Math.max(3, (Math.max(r.pctChange, 0) / maxP) * 75);
+    document.getElementById(`sbRocketFill-${r.key}`).style.width = w + '%';
+    const rp = document.getElementById(`sbRocketPct-${r.key}`);
+    rp.textContent = fmtP(r.pctChange); rp.style.color = r.pctChange >= 0 ? 'var(--green)' : 'var(--red)';
+    rc.appendChild(document.getElementById(`sb-lane-${r.key}`));
+  });
+
+  const rl = ['1st Place 🥇', '2nd Place 🥈'];
+  res.forEach((r, i) => {
+    document.getElementById(`sb-rank-${r.key}`).textContent = rl[i];
+    document.getElementById(`sb-card-${r.key}`).classList.toggle('leading', i === 0);
+  });
+
+  // Thresholds
+  const leader = res[0], second = res[1];
+  res.forEach((r, i) => {
+    const el = document.getElementById(`sb-threshold-${r.key}`);
+    const p = SIDEBET_PLAYERS[r.key];
+    if (i === 0) {
+      const dropPrice = p.startPrice * (1 + second.pctChange / 100);
+      el.className = 'threshold leading-threshold';
+      el.innerHTML = `🛡️ Can drop to <span class="target-price">${fmt(dropPrice, p.isCrypto)}</span> before losing the lead`;
+    } else {
+      const needPrice = p.startPrice * (1 + leader.pctChange / 100);
+      el.className = 'threshold';
+      el.innerHTML = `🎯 ${p.ticker} needs to hit <span class="target-price">${fmt(needPrice, p.isCrypto)}</span> to take the lead`;
+    }
+  });
+
+  const gap = Math.abs(leader.pctChange - second.pctChange);
+  document.getElementById('sbLeaderName').textContent = leader.name;
+  const ge = document.getElementById('sbLeaderGain');
+  ge.textContent = fmtP(leader.pctChange); ge.style.color = leader.pctChange >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('sbLeaderQuip').textContent = gap < 1 ? leader.name + ' leads ' + rq(QUIPS_CLOSE) : leader.name + ' ' + rq(QUIPS_WIN);
+}
+
+let lf=null;
+async function refresh(){try{const p=await fetchAll();if(Object.values(p).some(v=>v==null))document.getElementById('errorMsg').classList.add('visible');updateUI(p);updateSideBet(p);lf=new Date();document.getElementById('statusText').textContent='Last updated: '+lf.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});}catch(e){document.getElementById('errorMsg').classList.add('visible');document.getElementById('statusText').textContent='Update failed — retrying...';}}
+function tick(){if(!lf)return;const n=new Date(lf.getTime()+60000);const d=n-new Date();if(d<=0){refresh();return;}const s=Math.floor(d/1000);document.getElementById('nextUpdate').textContent=`Next update in ${s}s`;}
+refresh();setInterval(refresh,60000);setInterval(tick,1000);
+
+// ═══ BENCHMARKS ═══
+const BENCHMARKS = [
+  // Indices (ETFs)
+  { name: 'S&P 500 (SPY)',  ticker: 'SPY',  finnhub: 'SPY',  startPrice: 681.92, type: 'stock', emoji: '📈' },
+  { name: 'DOW (DIA)',       ticker: 'DIA',  finnhub: 'DIA',  startPrice: 480.57, type: 'stock', emoji: '📈' },
+  // Mega-cap tech
+  { name: 'NVDA',       ticker: 'NVDA',   finnhub: 'NVDA',     startPrice: 186.50,   type: 'stock', emoji: '🟢' },
+  { name: 'AAPL',       ticker: 'AAPL',   finnhub: 'AAPL',     startPrice: 271.86,   type: 'stock', emoji: '🍎' },
+  { name: 'TSLA',       ticker: 'TSLA',   finnhub: 'TSLA',     startPrice: 449.72,   type: 'stock', emoji: '⚡' },
+  { name: 'AMZN',       ticker: 'AMZN',   finnhub: 'AMZN',     startPrice: 230.82,   type: 'stock', emoji: '📦' },
+  { name: 'MSFT',       ticker: 'MSFT',   finnhub: 'MSFT',     startPrice: 483.62,   type: 'stock', emoji: '🪟' },
+  { name: 'GOOG',       ticker: 'GOOG',   finnhub: 'GOOG',     startPrice: 313.80,   type: 'stock', emoji: '🔍' },
+  { name: 'META',       ticker: 'META',   finnhub: 'META',     startPrice: 660.09,   type: 'stock', emoji: '👓' },
+  // User picks & trending
+  { name: 'HIMS',       ticker: 'HIMS',   finnhub: 'HIMS',     startPrice: 32.47,    type: 'stock', emoji: '💊' },
+  { name: 'PLTR',       ticker: 'PLTR',   finnhub: 'PLTR',     startPrice: 177.75,   type: 'stock', emoji: '🛡️' },
+  { name: 'AMD',        ticker: 'AMD',    finnhub: 'AMD',      startPrice: 214.16,   type: 'stock', emoji: '🔴' },
+  // Crypto
+  { name: 'ETH',        ticker: 'ETH',    finnhub: null,        startPrice: 2971.41,  type: 'crypto', coinId: 'ethereum', emoji: '💎' },
+  // Commodities (ETFs)
+  { name: 'Gold (GLD)',  ticker: 'GLD',   finnhub: 'GLD',      startPrice: 396.31,   type: 'stock', emoji: '🥇' },
+  { name: 'Silver (SLV)', ticker: 'SLV', finnhub: 'SLV',      startPrice: 64.42,    type: 'stock', emoji: '🥈' },
+];
+
+function renderBenchGrid() {
+  const grid = document.getElementById('benchGrid');
+  grid.innerHTML = '';
+  BENCHMARKS.forEach(b => {
+    const div = document.createElement('div');
+    div.className = 'bench-item';
+    div.id = `bench-${b.ticker.replace('^','')}`;
+    div.innerHTML = `<span class="bench-name">${b.emoji} ${b.name}</span><span class="bench-pct loading" id="benchPct-${b.ticker.replace('^','')}">—</span>`;
+    grid.appendChild(div);
+  });
+}
+
+async function fetchBenchmarkPrice(b) {
+  // Stocks & ETFs via Finnhub
+  if (b.type === 'stock' && b.finnhub) {
+    try {
+      const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${b.finnhub}&token=${FINNHUB_KEY}`);
+      const d = await r.json();
+      if (d && d.c && d.c > 0) return d.c;
+    } catch(e) {}
+  }
+  // Crypto via CoinGecko
+  if (b.type === 'crypto' && b.coinId) {
+    try {
+      const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${b.coinId}&vs_currencies=usd`);
+      const d = await r.json();
+      if (d?.[b.coinId]?.usd) return d[b.coinId].usd;
+    } catch(e) {}
+  }
+  return null;
+}
+
+async function refreshBenchmarks() {
+  // Fetch in small batches to stay within Finnhub rate limits
+  for (const b of BENCHMARKS) {
+    const price = await fetchBenchmarkPrice(b);
+    const el = document.getElementById(`benchPct-${b.ticker.replace('^','')}`);
+    if (!el) continue;
+    if (price == null) {
+      el.textContent = '—';
+      el.className = 'bench-pct loading';
+    } else {
+      const pct = ((price - b.startPrice) / b.startPrice) * 100;
+      el.textContent = fmtP(pct);
+      el.className = 'bench-pct ' + (pct >= 0 ? 'up' : 'down');
+    }
+    // Small delay between requests to respect rate limits
+    await new Promise(r => setTimeout(r, 200));
+  }
+}
+
+renderBenchGrid();
+refreshBenchmarks();
+// Refresh benchmarks every 5 minutes (15 tickers × 200ms delay = ~3 sec per cycle)
+setInterval(refreshBenchmarks, 300000);
+
+</script>
+</body>
+</html>
